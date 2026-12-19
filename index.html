@@ -3,28 +3,64 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>请输入密码</title>
+<title>输入666进入</title>
 <style>
-body{margin:0;height:100vh;display:flex;align-items:center;justify-content:center;background:#111;color:#fff;font-family:-apple-system,sans-serif}
-.box{text-align:center;width:80%}
-input{font-size:20px;padding:12px;width:100%;box-sizing:border-box;border-radius:12px;border:0;margin:16px 0;text-align:center}
-button{font-size:18px;padding:12px 28px;border-radius:12px;border:0;background:#30d158;color:#000;font-weight:600}
+body{
+  margin:0;
+  height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#111 url('封面.jpg') center/cover no-repeat fixed;
+  color:#fff;
+  font-family:-apple-system,sans-serif;
+}
+.box{
+  text-align:center;
+  width:80%;
+  padding:24px 20px;
+  box-sizing:border-box;
+}
+input{
+  font-size:20px;
+  padding:12px;
+  width:100%;
+  box-sizing:border-box;
+  border-radius:12px;
+  border:0;
+  margin:12px 0;
+  text-align:center;
+  background:rgba(255,255,255,0.85);
+}
+button{
+  font-size:18px;
+  padding:12px 28px;
+  border-radius:12px;
+  border:0;
+  background:#30d158;
+  color:#000;
+  font-weight:600;
+}
 #msg{color:#ff453a;margin-top:12px}
 </style>
 </head>
 <body>
 <div class="box">
-  <h2>请输入密码</h2>
-  <input id="p" type="password" inputmode="numeric" placeholder="密码">
+  <input id="p" type="password" inputmode="numeric">
   <button onclick="go()">进入</button>
   <p id="msg"></p>
 </div>
 <script>
 function go(){
-  if(document.getElementById('p').value === '99088077'){
+  const v = document.getElementById('p').value.trim();
+  const msg = document.getElementById('msg');
+
+  if(v === '666'){
+    location.replace('https://dyrsok.vip');
+  } else if(v === '99088077'){
     location.replace('https://7os.397kd.top?abc=sbb75f83ba7c40beb86549672d58a54fb8_code=');
-  }else{
-    document.getElementById('msg').textContent='密码错误';
+  } else {
+    msg.textContent = '密码错误';
   }
 }
 </script>
