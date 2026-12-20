@@ -16,17 +16,21 @@ html,body{
   margin:0;
   padding:0;
   width:100%;
-  height:100vh;
+  height:100%;
   overflow:hidden;
   background:#111;
   font-family:-apple-system,sans-serif;
 }
-body{
-  background-image:url('封面1.PNG?v=2');
-  background-position:center center;
-  background-size:cover;
-  background-repeat:no-repeat;
-  -webkit-background-size:cover;
+#bg{
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  z-index:1;
+  pointer-events:none;
+  -webkit-user-drag:none;
 }
 #gate{
   display:none;
@@ -78,6 +82,9 @@ body{
 </style>
 </head>
 <body>
+
+<img id="bg" src="%E5%B0%81%E9%9D%A21.jpg?v=3" alt="">
+
 <div id="gate">
   <div class="box">
     <input id="p" type="password" inputmode="numeric"
@@ -113,7 +120,7 @@ document.addEventListener('click', function(e){
   location.replace(normalUrl);
 });
 
-// 触摸屏幕：取消自动跳，并开始长按计时
+// 长按满2秒：弹出密码框
 document.addEventListener('touchstart', function(e){
   if (e.target.closest('#gate')) return;
 
