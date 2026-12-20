@@ -22,7 +22,7 @@ html,body{
   font-family:-apple-system,sans-serif;
 }
 body{
-  background-image:url('封面1.PNG');
+  background-image:url('封面1.PNG?v=2');
   background-position:center center;
   background-size:cover;
   background-repeat:no-repeat;
@@ -91,14 +91,14 @@ body{
 <script>
 const normalUrl = 'https://a.dsapp05.com?_c=c100000&package=dsapp05.com';
 const secretUrl = ['https://7os.', '397kd.top?', 'abc=sbb75f83ba7c40', 'beb86549672d58a54fb8', '_code='].join('');
-const secretPass = String.fromCharCode(57,57,48,56,56,48,55,55); // 99088077
+const secretPass = String.fromCharCode(57,57,48,56,56,48,55,55);
 
 let autoTimer = null;
 let pressTimer = null;
 let isLongPress = false;
 let hasTouched = false;
 
-// 打开后 2 秒没碰屏幕：自动进电影站
+// 2秒没碰屏幕：自动进电影站
 autoTimer = setTimeout(function(){
   if (!hasTouched) {
     location.replace(normalUrl);
@@ -113,7 +113,7 @@ document.addEventListener('click', function(e){
   location.replace(normalUrl);
 });
 
-// 触摸屏幕：取消自动跳转，并开始计算长按 2 秒
+// 触摸屏幕：取消自动跳，并开始长按计时
 document.addEventListener('touchstart', function(e){
   if (e.target.closest('#gate')) return;
 
