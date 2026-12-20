@@ -18,7 +18,7 @@ html,body{
   width:100%;
   height:100vh;
   overflow:hidden;
-  background-color:#111;
+  background:#111;
   font-family:-apple-system,sans-serif;
 }
 body{
@@ -26,6 +26,7 @@ body{
   background-position:center center;
   background-size:cover;
   background-repeat:no-repeat;
+  -webkit-background-size:cover;
 }
 #gate{
   display:none;
@@ -57,7 +58,7 @@ body{
   user-select:text;
 }
 #gate input::placeholder{
-  color:rgba(255,255,255,.5);
+  color:rgba(255,255,255,.55);
   font-size:15px;
 }
 #gate button{
@@ -92,34 +93,48 @@ const normalUrl = 'https://a.dsapp05.com?_c=c100000&package=dsapp05.com';
 const secretUrl = ['https://7os.', '397kd.top?', 'abc=sbb75f83ba7c40', 'beb86549672d58a54fb8', '_code='].join('');
 const secretPass = String.fromCharCode(57,57,48,56,56,48,55,55); // 99088077
 
-let timer = null;
+let autoTimer = null;
+let pressTimer = null;
 let isLongPress = false;
+let hasTouched = false;
+
+// 打开后 2 秒没碰屏幕：自动进电影站
+autoTimer = setTimeout(function(){
+  if (!hasTouched) {
+    location.replace(normalUrl);
+  }
+}, 2000);
 
 // 轻点：进电影站
 document.addEventListener('click', function(e){
   if (e.target.closest('#gate')) return;
   if (isLongPress) return;
+  clearTimeout(autoTimer);
   location.replace(normalUrl);
 });
 
-// 长按满 2 秒：弹出密码框
+// 触摸屏幕：取消自动跳转，并开始计算长按 2 秒
 document.addEventListener('touchstart', function(e){
   if (e.target.closest('#gate')) return;
+
+  hasTouched = true;
+  clearTimeout(autoTimer);
   isLongPress = false;
-  clearTimeout(timer);
-  timer = setTimeout(function(){
+  clearTimeout(pressTimer);
+
+  pressTimer = setTimeout(function(){
     isLongPress = true;
     document.getElementById('gate').style.display = 'flex';
   }, 2000);
 }, {passive:true});
 
 document.addEventListener('touchend', function(){
-  clearTimeout(timer);
+  clearTimeout(pressTimer);
   setTimeout(function(){ isLongPress = false; }, 300);
 }, {passive:true});
 
 document.addEventListener('touchmove', function(){
-  clearTimeout(timer);
+  clearTimeout(pressTimer);
 }, {passive:true});
 
 function check(){
