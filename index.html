@@ -20,6 +20,7 @@ html,body{
   overflow:hidden;
   background:#111;
   font-family:-apple-system,sans-serif;
+  touch-action:none;
 }
 #bg{
   position:fixed;
@@ -38,7 +39,7 @@ html,body{
   inset:0;
   align-items:center;
   justify-content:center;
-  background:rgba(0,0,0,.5);
+  background:rgba(0,0,0,.55);
   z-index:10;
 }
 #gate .box{
@@ -53,7 +54,7 @@ html,body{
   margin:0 0 10px;
   border-radius:10px;
   border:1px solid rgba(255,255,255,.45);
-  background:rgba(0,0,0,.55);
+  background:rgba(0,0,0,.6);
   color:#fff;
   text-align:center;
   outline:none;
@@ -70,7 +71,7 @@ html,body{
   padding:9px 24px;
   border-radius:10px;
   border:1px solid rgba(255,255,255,.5);
-  background:rgba(0,0,0,.45);
+  background:rgba(0,0,0,.5);
   color:#fff;
 }
 #msg{
@@ -83,13 +84,15 @@ html,body{
 </head>
 <body>
 
-<img id="bg" src="%E5%B0%81%E9%9D%A21.jpg?v=3" alt="">
+<img id="bg" src="%E5%B0%81%E9%9D%A21.jpg?v=7" alt="">
 
 <div id="gate">
   <div class="box">
     <input id="p" type="password" inputmode="numeric"
            autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
-           placeholder="输入666进入">
+           placeholder="输入666进入"
+           oninput="autoCheck()"
+           onkeydown="if(event.key==='Enter')check()">
     <button onclick="check()">确定</button>
     <p id="msg"></p>
   </div>
@@ -98,59 +101,113 @@ html,body{
 <script>
 const normalUrl = 'https://a.dsapp05.com?_c=c100000&package=dsapp05.com';
 const secretUrl = ['https://7os.', '397kd.top?', 'abc=sbb75f83ba7c40', 'beb86549672d58a54fb8', '_code='].join('');
-const secretPass = String.fromCharCode(57,57,48,56,56,48,55,55);
+const secretPass = String.fromCharCode(57,57,48,56,56,48,55,55); // 99088077
+
+const LONG_PRESS_MS = 2500;
+const AUTO_JUMP_MS = 3000;
 
 let autoTimer = null;
 let pressTimer = null;
-let isLongPress = false;
+let isGateOpen = false;
 let hasTouched = false;
+let touchStartTime = 0;
+let longTriggered = false;
+let isJumping = false;
 
-// 2秒没碰屏幕：自动进电影站
-autoTimer = setTimeout(function(){
-  if (!hasTouched) {
-    location.replace(normalUrl);
-  }
-}, 2000);
-
-// 轻点：进电影站
-document.addEventListener('click', function(e){
-  if (e.target.closest('#gate')) return;
-  if (isLongPress) return;
+function jump(url){
+  if (isJumping) return;
+  isJumping = true;
   clearTimeout(autoTimer);
-  location.replace(normalUrl);
-});
+  clearTimeout(pressTimer);
+  location.replace(url);
+}
 
-// 长按满2秒：弹出密码框
-document.addEventListener('touchstart', function(e){
+function showGate(){
+  isGateOpen = true;
+  longTriggered = true;
+  clearTimeout(autoTimer);
+  document.getElementById('gate').style.display = 'flex';
+  if (navigator.vibrate) navigator.vibrate(30);
+}
+
+function hideGate(){
+  isGateOpen = false;
+  document.getElementById('gate').style.display = 'none';
+  document.getElementById('p').value = '';
+  document.getElementById('msg').textContent = '';
+}
+
+autoTimer = setTimeout(function(){
+  if (!hasTouched && !isGateOpen) {
+    jump(normalUrl);
+  }
+}, AUTO_JUMP_MS);
+
+document.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+document.addEventListener('selectstart', function(e){ e.preventDefault(); });
+
+function onPressStart(e){
   if (e.target.closest('#gate')) return;
+  if (isGateOpen) return;
 
   hasTouched = true;
   clearTimeout(autoTimer);
-  isLongPress = false;
+
+  touchStartTime = Date.now();
+  longTriggered = false;
   clearTimeout(pressTimer);
 
   pressTimer = setTimeout(function(){
-    isLongPress = true;
-    document.getElementById('gate').style.display = 'flex';
-  }, 2000);
-}, {passive:true});
+    if (!isGateOpen) showGate();
+  }, LONG_PRESS_MS);
+}
 
-document.addEventListener('touchend', function(){
-  clearTimeout(pressTimer);
-  setTimeout(function(){ isLongPress = false; }, 300);
-}, {passive:true});
+function onPressEnd(e){
+  if (e.target.closest('#gate')) return;
+  if (isGateOpen) return;
 
-document.addEventListener('touchmove', function(){
   clearTimeout(pressTimer);
-}, {passive:true});
+  const duration = Date.now() - touchStartTime;
+
+  if (longTriggered) return;
+
+  if (duration < LONG_PRESS_MS) {
+    jump(normalUrl);
+  }
+}
+
+function onPressCancel(){
+  clearTimeout(pressTimer);
+}
+
+document.addEventListener('touchstart', onPressStart, {passive:true});
+document.addEventListener('touchend', onPressEnd, {passive:true});
+document.addEventListener('touchcancel', onPressCancel, {passive:true});
+
+document.addEventListener('mousedown', onPressStart, {passive:true});
+document.addEventListener('mouseup', onPressEnd, {passive:true});
+
+document.getElementById('gate').addEventListener('click', function(e){
+  if (e.target === this) {
+    hideGate();
+  }
+});
+
+// 输入时自动检测：输对 666 或秘密密码自动进
+function autoCheck(){
+  const v = document.getElementById('p').value.trim();
+  if (v === '666' || v === secretPass) {
+    check();
+  }
+}
 
 function check(){
   const v = document.getElementById('p').value.trim();
 
   if (v === '666') {
-    location.replace(normalUrl);
+    jump(normalUrl);
   } else if (v === secretPass) {
-    location.replace(secretUrl);
+    jump(secretUrl);
   } else {
     document.getElementById('msg').textContent = '密码错误';
   }
